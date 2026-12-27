@@ -5,11 +5,13 @@ const between = (a, b) => { const i = home.indexOf(a), j = home.indexOf(b, i); i
 const header = between('<header', '<main').replace('head over-hero', 'head');
 const footer = between('<footer', '</body>').replace('href="#top"', 'href="#main"');
 const live = p => `https://kathokbhutan.com/${p}/`;
-const img = (f, alt, cap) => `<figure><img src="assets/img/${f}.jpg" alt="${alt}" loading="lazy">${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`;
+// Width and height reserve each picture's space, so links to a part of a page land in the right place while pictures load.
+const size = f => { const b = fs.readFileSync(`assets/img/${f}.jpg`); for (let i = 2; i < b.length; i += 2 + b.readUInt16BE(i + 2)) if (b[i + 1] >= 0xc0 && b[i + 1] <= 0xc2) return `width="${b.readUInt16BE(i + 7)}" height="${b.readUInt16BE(i + 5)}"`; throw Error('No size: ' + f); };
+const img = (f, alt, cap) => `<figure><img src="assets/img/${f}.jpg" alt="${alt}" ${size(f)} loading="lazy">${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`;
 const btn = (u, t, k = 'ink') => `<a class="btn btn--${k}" href="${u}"><span>${t}</span></a>`;
 const files = l => `<div class="files">${l.map(([u, t, n]) => `<a href="${u}">${t}<span>${n}</span></a>`).join('')}</div>`;
 const lead = t => `<p class="lead">${t}</p>`, p = (...t) => t.map(x => `<p>${x}</p>`).join('');
-const article = (label, html) => `<section class="wrap body"><p class="label">${label}</p><div class="prose">${html}</div></section>`;
+const article = (label, html, id) => `<section class="wrap body"${id ? ` id="${id}"` : ''}><p class="label">${label}</p><div class="prose">${html}</div></section>`;
 const banner = (f, alt, pos, fit) => `<div class="wrap"><div class="banner${fit ? ' banner--fit' : ''}"><img src="assets/img/${f}.jpg" alt="${alt}"${pos ? ` style="object-position:${pos}"` : ''}></div></div>`;
 const more = (t, l) => `<section class="wrap more"><h2>${t}</h2>${files(l)}</section>`;
 const src = (path, t = 'Read the full original text') => `<p><a class="link" href="${live(path)}">${t}</a></p>`;
@@ -18,6 +20,8 @@ const PLACES = [['monastery.html', 'Kathok Yosel Samtenling', 'Monastery'], ['re
 const LIN = ['First', 'Second', 'Third', 'Fourth', 'Fifth'].map(n => [`lineage-${n.toLowerCase()}.html`, `${n} Kathok Situ Rinpoche`, 'Lineage']);
 const NEWS = [['news-tsedrupchenmo.html', 'Tsedrupchenmo (long life) prayer recitations', '29 Nov 2022', 'monastery', 'Ten days of recitations at the National Memorial Chorten, Thimphu.'], ['news-dorsem.html', 'Dorsem Lama Chopa prayer', '25 Mar 2022', 'news-dorsem', 'Commemorating the Mahaparinirvana of Kyabje Dudjom Yangsi.'], ['news-rebirth-prayer.html', 'Prayer for the swift rebirth of Kyabje Dudjom Yangsi', '26 Feb 2022', 'news-rebirth', 'Composed by H.H. Kathok Situ Rinpoche.'], ['news-dudjom.html', 'H.H. Kyabje Dudjom Mahaparinirvana', '20 Feb 2022', 'news-dudjom', 'Rinpoche’s letter of condolence.']];
 const others = (l, u) => l.filter(x => x[0] !== u).map(x => x.slice(0, 3));
+// Links to the old website are taken off for now: the buttons look normal but lead nowhere. To bring them back, remove .replace(OLD, OFF) below.
+const OLD = / href="https:\/\/(?:[\w-]+\.)*kathokbhutan\.com[^"]*"/g, OFF = '';
 const pages = [];
 const add = (file, title, parent, desc, body, o = {}) => pages.push({ file, title, parent, desc, body, ...o });
 const place = (file, title, desc, body) => add(file, title, ['Monastery', 'monastery.html'], desc, body + more('Other places', others(PLACES, file)));
@@ -49,11 +53,20 @@ add('biography.html', 'Biography', ['Rinpoche', 'biography.html'], 'Biography of
   '<h2>Recognition</h2>' + p('As a child he clearly recalled his past lives. His grandfather, Dudjom Rinpoche, recognised him as the reincarnation of the Fourth Situ Rinpoche, and Kyabje Jadral Rinpoche and Moktrul Rinpoche offered him ceremonial robes.', 'He was named Ngedon Choeki Droenme Thinley Kuenchap Pel Zangpo. Jadral Rinpoche composed a long life prayer for him.') +
   img('jadrel-situ', 'H.H. Jadrel Rinpoche with H.H. Kathok Situ Rinpoche', 'H.H. Jadrel Rinpoche and H.H. Kathok Situ Rinpoche') + btn('lineage-fifth.html', 'Enthronement, training and work') + btn('assertion.html', 'Read the assertions', 'line')) +
   more('Related', [['assertion.html', 'Assertion', 'Letters of recognition'], ['zhabten.html', 'Kathok Situ Rinpoche Zhabten', 'Long life prayer'], ['lineage.html', 'Kathok Situ lineage', 'Lineage']]));
-add('assertion.html', 'Assertion', ['Rinpoche', 'biography.html'], 'How the Fifth Kathok Situ Rinpoche was recognised.', article('Kathok Monastery',
-  lead('In 1987 senior teachers of Kathok Monastery met in the Clear Light Temple and agreed unanimously that the son of Ashi Pema Choden Wangchuck of Bhutan was the reincarnation of Kathok Situ Rinpoche.') +
-  p('Present were Khen Rinpoche Gyaltsen Özer, Trimé Shingkyong Rinpoche, Moktsa Choktrul Rinpoche, Khenpo Jorden Yangtrul Rinpoche, Jamyang Choktrul Rinpoche and Khenpo Jamyang Gyaltsen. Moktsa Rinpoche explained how Kyabje Jadral Rinpoche had recognised the child.', 'Their letter thanks its recipient for his efforts on behalf of the Kathok teachings. It says a party from Tibet hopes to travel for the enthronement, and asks the community to prepare the vestments and ceremony. It was offered on the first day of the eighth lunar month of the Female Iron Sheep year, around 8 September 1991.') + img('letter-kathok', 'Tibetan letter bearing the seals of Kathok Monastery') + src('assertion', 'Read the full letter')) +
-  article('H.H. Penor Rinpoche', '<h2 style="margin-top:0">Assertion by H.H. Penor Rinpoche</h2>' + img('letter-penor', 'Handwritten Tibetan letter from Penor Rinpoche') + img('penor', 'Portrait of H.H. Penor Rinpoche')) +
-  article('H.H. Jadrel Rinpoche', '<h2 style="margin-top:0">H.H. Jadrel Rinpoche’s heart son</h2>' + img('jadrel', 'H.H. Jadrel Rinpoche seated in red robes') + p('Kathok Situ Rinpoche took Jadrel Rinpoche as his root guru, and was accepted as his main heart son.')));
+// Assertion: three full-screen exhibits. Pictures open larger when pressed.
+const zoom = (f, alt, ext = 'jpg', cls = '') => `<a class="zoom${cls}" href="assets/img/${f}.${ext}" aria-haspopup="dialog"><img src="assets/img/${f}.${ext}" alt="${alt}" ${size(f)}></a>`;
+const EX = [
+  ['kathok', 'Kathok Monastery’s accreditation statement', zoom('letter-kathok', 'Tibetan letter bearing the seals of Kathok Monastery', 'svg', ' ex__sheet'),
+    p('In 1987 senior teachers of Kathok Monastery met in the Clear Light Temple and agreed unanimously that the son of Ashi Pema Choden Wangchuck of Bhutan was the reincarnation of Kathok Situ Rinpoche.', 'Their letter was offered on the first day of the eighth lunar month of the Female Iron Sheep year, around 8 September 1991.'),
+    `<details class="letter"><summary>Read the full letter</summary><div>${fs.readFileSync('tools/letter-kathok.html', 'utf8').trim()}</div></details>`],
+  ['penor', 'Assertion by H.H. Penor Rinpoche', zoom('penor', 'Portrait of H.H. Penor Rinpoche', 'jpg', ' ex__face') + zoom('letter-penor', 'Handwritten Tibetan letter from Penor Rinpoche', 'svg', ' ex__sheet'),
+    p('His Holiness Penor Rinpoche (Kyabje Drupwang Pema Norbu Rinpoche) wrote this note by hand for Kathok Situ Rinpoche while giving the Namchoe Mijur Dorji teachings to trulkus, lams, khenpos and the public at Phuntsholing, Bhutan.', 'In it he states that during the Fire Rabbit year of the seventeenth sixty-year cycle (29 January 1987 to 16 February 1988), at an auspicious tsok offering in Phuntsholing, he offered an ablution ceremony and enthroned His Holiness Situ Yangsi Rinpoche.'), ''],
+  ['jadrel', 'Heart son of H.H. Jadrel Rinpoche', zoom('jadrel', 'H.H. Jadrel Rinpoche seated in red robes'),
+    p('Kyabje Jadrel Rinpoche recognised the son of Ashi Pema Choden Wangchuck of Bhutan as the reincarnation of Kathok Situ Rinpoche. With Moktrul Rinpoche, he offered the child ceremonial robes.', 'Following a prophecy of Dudjom Rinpoche, Kathok Situ Rinpoche took Jadrel Rinpoche as his root guru. He received empowerments and instruction from him for more than 14 years, and was accepted as his main heart son.', 'Jadrel Rinpoche also wrote a long life prayer for the Fifth Kathok Situ, so that the monks at Yangleshö in Nepal would have it to recite.'),
+    '<a class="link" href="zhabten.html">About the long life prayer</a>']];
+add('assertion.html', 'Assertion', ['Rinpoche', 'biography.html'], 'How Kathok Monastery, H.H. Penor Rinpoche and H.H. Jadrel Rinpoche recognised Kathok Situ Rinpoche.',
+  `<nav class="wrap ex-nav" aria-label="On this page">${EX.map(([id, t], n) => `<a href="#${id}"><b>${n + 1}</b>${t}</a>`).join('')}</nav>` +
+  EX.map(([id, t, art, text, extra], n) => `<section class="ex ex--${id}" id="${id}"><div class="ex__art">${art}</div><div class="wrap ex__cap"><div><span class="ex__no">${n + 1} / ${EX.length}</span><h2>${t}</h2></div><div class="ex__txt">${text}${extra}</div></div></section>`).join(''));
 const linCard = (i, f) => `<a class="lin" href="${LIN[i][0]}"><figure${f ? '' : ' class="num"'}>${f ? `<img src="assets/img/${f}.jpg" alt="${LIN[i][1]}" loading="lazy">` : i + 1}</figure><h3>${LIN[i][1]}</h3></a>`;
 add('lineage.html', 'Kathok Situ lineage', ['Rinpoche', 'biography.html'], 'The successive incarnations of Kathok Situ Rinpoche.', `<section class="wrap"><div class="lgrid">${linCard(0)}${linCard(1)}${linCard(2, 'lineage-3')}${linCard(3, 'lineage-4')}${linCard(4, 'hero-situ')}</div></section>` + article('Before the first',
   lead('The line is traced to Tai Situ Maha Pandita Choeki Jungney, born in lower Do Kham in 1700, the year of the Iron Dragon.') +
@@ -124,6 +137,6 @@ ${g.body}
 </main>
 ${g.file === 'contact.html' ? footer.replace(/<form[\s\S]*?<\/form>/, '') : footer}</body>
 </html>
-`);
+`.replace(OLD, OFF));
 }
 console.log(pages.length + ' pages built');

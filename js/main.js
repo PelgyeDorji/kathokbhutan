@@ -9,7 +9,7 @@
   const lenis = !reduced && window.Lenis ? new Lenis({ lerp: .09 }) : null;
   if (lenis) { const raf = t => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf); }
   const go = el => {
-    const y = el === hero ? 0 : el.getBoundingClientRect().top + scrollY - (el.id === 'main' ? 0 : 70);
+    const y = el === hero ? 0 : el.getBoundingClientRect().top + scrollY - (el.id === 'main' || el.classList.contains('ex') ? 0 : 70);
     lenis ? lenis.scrollTo(y, { duration: 1.4 }) : scrollTo(0, y);
   };
 
@@ -119,8 +119,10 @@
       const w1 = ease(clamp((hp - .28) / .38)), w2 = ease(clamp((hp - .38) / .38));
       [[w1, -45], [w1, 45], [w2, -45], [w2, 45]].forEach(([w, d], i) => { hw[i].style.opacity = w; hw[i].style.transform = `translateX(${(1 - w) * d}vw)`; });
       cap.style.opacity = clamp((hp - .55) / .2);
-      const r = 1 - ease(clamp((H - reel.getBoundingClientRect().top) / (H * 1.7)));
-      reelMedia.style.clipPath = `inset(${r * 12}% 0 ${r * 12}% ${r * 60}% round ${r * 6}px)`;
+      if (reel) {
+        const r = 1 - ease(clamp((H - reel.getBoundingClientRect().top) / (H * 1.7)));
+        reelMedia.style.clipPath = `inset(${r * 12}% 0 ${r * 12}% ${r * 60}% round ${r * 6}px)`;
+      }
       const sr = statement.getBoundingClientRect(), k = clamp((H * .85 - sr.top) / (sr.height + H * .3)) * words.length;
       words.forEach((w, i) => w.classList.toggle('on', i < k));
     }
@@ -164,6 +166,28 @@
   addEventListener('pointerup', () => { down = false; setTimeout(() => rail.classList.remove('drag')); });
   rail.addEventListener('click', e => { if (moved) { e.preventDefault(); moved = false; } }, true);
 
+  }
+
+  /* press a picture to enlarge it; press again for a closer look */
+  const zooms = $$('.zoom');
+  if (zooms.length && window.HTMLDialogElement) {
+    const box = document.createElement('dialog'); box.className = 'box';
+    box.innerHTML = '<button class="box__close" type="button">Close</button><div class="box__view" data-lenis-prevent><img alt=""></div>';
+    document.body.append(box);
+    const view = box.querySelector('.box__view'), pic = box.querySelector('img');
+    zooms.forEach(a => a.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault(); const alt = a.querySelector('img').alt;
+      pic.src = a.getAttribute('href'); pic.alt = alt; box.setAttribute('aria-label', alt); box.classList.remove('big');
+      document.body.style.overflow = 'hidden'; if (lenis) lenis.stop(); box.showModal();
+    }));
+    pic.addEventListener('click', e => {
+      const r = pic.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+      if (box.classList.toggle('big')) { view.scrollLeft = pic.offsetLeft + fx * pic.offsetWidth - view.clientWidth / 2; view.scrollTop = pic.offsetTop + fy * pic.offsetHeight - view.clientHeight / 2; }
+    });
+    view.addEventListener('click', e => { if (e.target === view) box.close(); });
+    box.querySelector('.box__close').addEventListener('click', () => box.close());
+    box.addEventListener('close', () => { document.body.style.overflow = ''; if (lenis) lenis.start(); });
   }
 
   /* contact form: hands the message to the visitor's email app */

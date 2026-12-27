@@ -12,6 +12,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="curtain" aria-hidden="true"><img src="assets/img/logo-light.png" width="900" height="231" alt=""></div>
 <header class="head" id="head">
   <a class="head__logo" href="index.html" aria-label="Kathok Yosel Samtenling Monastery, home">
     <img class="is-light" src="assets/img/logo-light.png" width="900" height="231" alt="">
@@ -37,9 +38,9 @@
   <a class="btn btn--saffron"><span>Register as member</span></a>
 </div>
 
-<main id="main">
-<div class="wrap phead"><nav class="crumb" aria-label="Breadcrumb"><a class="link" href="index.html">Home</a><span>/</span><a class="link" href="news.html">News</a><span>/</span><span aria-current="page">Tsedrupchenmo (long life) prayer recitations</span></nav><h1>Tsedrupchenmo (long life) prayer recitations</h1><p class="date">29 Nov 2022</p></div>
-<div class="wrap"><div class="banner"><img src="assets/img/monastery.jpg" alt="The monastery at Beylangdra"></div></div><section class="wrap body"><p class="label">Prayer recitation</p><div class="prose"><p class="lead">Ten days of Tsedrupchenmo recitations run from 29 November to 8 December at the National Memorial Chorten, Thimphu.</p><p>Kyabje Kathok Situ Rinpoche presides with H.E. Dungsey Namgyal Dawa Rinpoche, Trulku Tsepel Yangsi and Trulku Ngawang Jigdrel, joined by 75 monks from Kathok Baylangdra Monastery.</p></div></section><section class="wrap more"><h2>More news</h2><div class="files"><a href="news-dorsem.html">Dorsem Lama Chopa prayer<span>25 Mar 2022</span></a><a href="news-rebirth-prayer.html">Prayer for the swift rebirth of Kyabje Dudjom Yangsi<span>26 Feb 2022</span></a><a href="news-dudjom.html">H.H. Kyabje Dudjom Mahaparinirvana<span>20 Feb 2022</span></a></div></section>
+<main id="main" class="inner">
+<div class="wrap phead"><nav class="crumb" aria-label="Breadcrumb"><a class="link" href="index.html">Home</a><span>/</span><a class="link" href="news.html">News</a><span>/</span><span aria-current="page">Tsedrupchenmo (long life) prayer recitations</span></nav></div>
+<section class="scene" id="scene"><div class="scene__sticky"><div class="scene__media"><div class="scene__pic"><img src="assets/img/monastery.jpg" alt="The monastery at Beylangdra" fetchpriority="high"></div><h1 class="scene__name" aria-label="Tsedrupchenmo (long life) prayer recitations"><span class="deco">Tsedrupchenmo</span> <span class="script">Recitations</span></h1></div></div></section><section class="wrap story"><p class="label" data-slide="30">Prayer recitation, 29 Nov 2022</p><p class="story__lead" data-slide="55" data-words>Ten days of Tsedrupchenmo recitations run from 29 November to 8 December at the National Memorial Chorten, Thimphu.</p><div class="row"><div class="row__l" data-slide="35"><p class="big"><b>75</b><span>Monks taking part</span></p></div><div class="row__r" data-slide="70"><p>Kyabje Kathok Situ Rinpoche presides with H.E. Dungsey Namgyal Dawa Rinpoche, Trulku Tsepel Yangsi and Trulku Ngawang Jigdrel, joined by 75 monks from Kathok Baylangdra Monastery.</p></div></div></section><section class="wrap more"><h2>More news</h2><div class="files"><a href="news-dorsem.html">Dorsem Lama Chopa prayer<span>25 Mar 2022</span></a><a href="news-rebirth-prayer.html">Prayer for the swift rebirth of Kyabje Dudjom Yangsi<span>26 Feb 2022</span></a><a href="news-dudjom.html">H.H. Kyabje Dudjom Mahaparinirvana<span>20 Feb 2022</span></a></div></section>
 </main>
 <footer class="foot" id="contact">
   <div class="wrap">
@@ -68,9 +69,10 @@
       <div><h3>Media links</h3><a href="songs.html">Kathok Situ Zhabten Songs</a><a href="videos.html">Kathok Situ Rinpoche Videos</a><a href="zhabten.html">Kathok Situ Rinpoche Zhabten</a><a href="ngondro.html">Kathok Ngondro Welfare Scheme</a><a href="new-year-message.html">New Year’s Message from Rinpoche</a></div>
       <div><h3>Kathok Situ lineage</h3><a href="lineage-first.html">First Kathok Situ Rinpoche</a><a href="lineage-second.html">Second Kathok Situ Rinpoche</a><a href="lineage-third.html">Third Kathok Situ Rinpoche</a><a href="lineage-fourth.html">Fourth Kathok Situ Rinpoche</a><a href="lineage-fifth.html">Fifth Kathok Situ Rinpoche</a></div>
     </div>
-    <div class="foot__end"><span>Copyright © Kathok Yosel Samtenling Monastery</span><a href="https://www.facebook.com/TempaRabgay">Original site by Tempa Rabgay</a><a href="#main">Back to top</a></div>
+    <div class="foot__end"><span>Copyright © Kathok Yosel Samtenling Monastery / by OPULA</span></div>
   </div>
 </footer>
+<button class="up" id="up" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
 <script src="js/lenis.min.js"></script>
 <script src="js/main.js"></script>
 </body>

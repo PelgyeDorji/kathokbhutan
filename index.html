@@ -55,10 +55,10 @@
       <div class="hero__words" aria-hidden="true"><div class="hw-row hw-row--top"><span class="hw deco">Kathok</span><span class="hw script">Yosel</span></div><div class="hw-row hw-row--bot"><span class="hw deco">Samtenling</span><span class="hw script">Monastery</span></div></div>
       <div class="hero__media" id="heroMedia">
         <div class="hero__slides" id="heroSlides">
-          <img class="on" src="assets/img/monastery.jpg" alt="Red monastery roofs on a forested mountainside at Beylangdra" data-cap="Beylangdra, Wangdue Phodrang" fetchpriority="high">
-          <img src="assets/img/news-dorsem.jpg" alt="Temple courtyard hung with prayer flags and banners" data-cap="Dorsem Lama Chopa prayer">
+          <img class="on" src="assets/img/hero-situ.jpg" alt="Kathok Situ Rinpoche seated on a throne, wearing a ceremonial crown" data-cap="His Eminence Kathok Situ Rinpoche" style="object-position:47% 50%" fetchpriority="high">
+          <img src="assets/img/monastery.jpg" alt="Red monastery roofs on a forested mountainside at Beylangdra" data-cap="Beylangdra, Wangdue Phodrang">
           <img src="assets/img/hero-rinpoche.jpg" alt="Kathok Situ Rinpoche seated outdoors with a dog beneath white prayer flags" data-cap="The Fifth Kathok Situ Rinpoche" style="object-position:48% 40%">
-          <img src="assets/img/dorji-zhabje.jpg" alt="Dorji Zhabje Lhakhang below cloud-covered mountains" data-cap="Dorji Zhabje Lhakhang">
+          <img src="assets/img/news-dorsem.jpg" alt="Temple courtyard hung with prayer flags and banners" data-cap="Dorsem Lama Chopa prayer">
         </div>
         <div class="hero__shade"></div>
       </div>
@@ -70,7 +70,7 @@
         <div class="hero__dots" id="heroDots"></div>
         <button class="hero__pause" id="heroPause" aria-pressed="false">Pause photos</button>
       </div>
-      <p class="hero__cap" id="heroCap">Beylangdra, Wangdue Phodrang</p>
+      <p class="hero__cap" id="heroCap">His Eminence Kathok Situ Rinpoche</p>
     </div>
   </section>
 
@@ -121,13 +121,26 @@
   </section>
 
   <!-- PLACES: panels expand on hover, tap or keyboard focus -->
-  <section class="places">
+  <section class="places" id="places">
     <div class="wrap">
       <h2 class="places__title deco" data-reveal>Monastery</h2>
-      <div class="panels" id="panels" data-reveal>
+      <div class="panels" data-reveal>
         <a class="panel on" href="retreat.html"><img src="assets/img/retreat.jpg" alt="Aerial view of the red-roofed buildings at Beylangdra" loading="lazy" draggable="false" style="object-position:58% 60%"><span class="panel__txt"><b>Nge-Sang Taktenling Drubdey</b><i>View</i></span></a>
         <a class="panel" href="dorji-zhabje.html"><img src="assets/img/dorji-zhabje.jpg" alt="Dorji Zhabje Lhakhang beneath cloud-covered mountains" loading="lazy" draggable="false" style="object-position:56% 50%"><span class="panel__txt"><b>Dorji Zhabje Lhakhang</b><i>View</i></span></a>
         <a class="panel" href="ganglapong.html"><img src="assets/img/ganglapong.jpg" alt="Crowd gathered around Ganglapong Lhakhang" loading="lazy" draggable="false" style="object-position:64% 50%"><span class="panel__txt"><b>Ganglapong Lhakhang</b><i>View</i></span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCES -->
+  <section class="exp" id="experience">
+    <div class="wrap">
+      <h2 class="places__title deco">Monastery Experience</h2>
+      <div class="exp__list">
+        <figure class="exp__item"><blockquote>My heart is wherever Rinpoche is. When Rinpoche did his 3 years Retreat at Baylangdra was the first time I visited. Beautiful place besides being holy.</blockquote>
+          <figcaption><a class="who" href="https://www.rigpawiki.org/index.php?title=Tulku_Namgyal_Dawa_Rinpoche"><img src="assets/img/namgay-dawa.jpg" alt="" loading="lazy"><span class="link">Namgay Dawa Rimpoche</span></a></figcaption></figure>
+        <figure class="exp__item"><blockquote>I feel great and blessed. I’m very thankful and I am honored to receive such a wonderful blessing from his great highness and the Samtenling monastery is one of the peaceful and real heaven in Bhutan and I am very happy to see it with my eyes.</blockquote>
+          <figcaption><span class="who"><img src="assets/img/tshewang.jpg" alt="" loading="lazy">Tshewang G Lhendup</span></figcaption></figure>
       </div>
     </div>
   </section>
@@ -192,9 +205,10 @@
       <div><h3>Media links</h3><a href="songs.html">Kathok Situ Zhabten Songs</a><a href="videos.html">Kathok Situ Rinpoche Videos</a><a href="zhabten.html">Kathok Situ Rinpoche Zhabten</a><a href="ngondro.html">Kathok Ngondro Welfare Scheme</a><a href="new-year-message.html">New Year’s Message from Rinpoche</a></div>
       <div><h3>Kathok Situ lineage</h3><a href="lineage-first.html">First Kathok Situ Rinpoche</a><a href="lineage-second.html">Second Kathok Situ Rinpoche</a><a href="lineage-third.html">Third Kathok Situ Rinpoche</a><a href="lineage-fourth.html">Fourth Kathok Situ Rinpoche</a><a href="lineage-fifth.html">Fifth Kathok Situ Rinpoche</a></div>
     </div>
-    <div class="foot__end"><span>Copyright © Kathok Yosel Samtenling Monastery</span><a href="https://www.facebook.com/TempaRabgay">Original site by Tempa Rabgay</a><a href="#top">Back to top</a></div>
+    <div class="foot__end"><span>Copyright © Kathok Yosel Samtenling Monastery / by OPULA</span></div>
   </div>
 </footer>
+<button class="up" id="up" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
 <script src="js/lenis.min.js"></script>
 <script src="js/main.js"></script>
 </body>

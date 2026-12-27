@@ -12,6 +12,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="curtain" aria-hidden="true"><img src="assets/img/logo-light.png" width="900" height="231" alt=""></div>
 <header class="head" id="head">
   <a class="head__logo" href="index.html" aria-label="Kathok Yosel Samtenling Monastery, home">
     <img class="is-light" src="assets/img/logo-light.png" width="900" height="231" alt="">
@@ -37,9 +38,9 @@
   <a class="btn btn--saffron"><span>Register as member</span></a>
 </div>
 
-<main id="main">
-<div class="wrap phead"><nav class="crumb" aria-label="Breadcrumb"><a class="link" href="index.html">Home</a><span>/</span><a class="link" href="monastery.html">Monastery</a><span>/</span><span aria-current="page">Dorji Zhabje Lhakhang</span></nav><h1>Dorji Zhabje Lhakhang</h1></div>
-<div class="wrap"><div class="banner"><img src="assets/img/dorji-zhabje.jpg" alt="Dorji Zhabje Lhakhang beneath cloud-covered mountains"></div></div><section class="wrap body"><p class="label">Dorling Lhakhang</p><div class="prose"><p class="lead">This temple in the centre of Beylangdra village holds the footprint and palm print of the great treasure revealer Terton Dorji Lingpa, believed to have been born in 1346.</p><p>Dorji Lingpa came to Beylangdra and meditated for seven nights. As he prepared to leave, Guru Rinpoche appeared in a dream and told him to stay, because he was destined to reveal a treasure here.</p><p>He continued to meditate. In the seventh month he met Guru Rinpoche face to face, and afterwards revealed the text Thuje Chhenpo Ngensong Kunchob, a teaching of Avalokiteshvara.</p><h2>Restoration</h2><p>Once a community temple, it was placed in private care in 1970 as its condition declined. In 2009 it was offered to Kathok Situ Rinpoche, who restored it to its present form.</p></div></section><section class="wrap more"><h2>Other places</h2><div class="files"><a href="monastery.html">Kathok Yosel Samtenling<span>Monastery</span></a><a href="retreat.html">Nge-Sang Taktenling Drubdey<span>Retreat centre</span></a><a href="ganglapong.html">Ganglapong Lhakhang<span>Temple</span></a></div></section>
+<main id="main" class="inner">
+<div class="wrap phead"><nav class="crumb" aria-label="Breadcrumb"><a class="link" href="index.html">Home</a><span>/</span><a class="link" href="index.html#places">Monastery</a><span>/</span><span aria-current="page">Dorji Zhabje Lhakhang</span></nav></div>
+<section class="scene" id="scene"><div class="scene__sticky"><div class="scene__media"><div class="scene__pic"><img src="assets/img/dorji-zhabje.jpg" alt="Dorji Zhabje Lhakhang beneath cloud-covered mountains" fetchpriority="high"></div><h1 class="scene__name" aria-label="Dorji Zhabje Lhakhang"><span class="deco">Dorji Zhabje</span> <span class="script">Lhakhang</span></h1></div></div></section><section class="wrap story"><p class="label" data-slide="30">Dorling Lhakhang</p><p class="story__lead" data-slide="55" data-words>This temple in the centre of Beylangdra village holds the footprint and palm print of the great treasure revealer Terton Dorji Lingpa, believed to have been born in 1346.</p><div class="row"><div class="row__l" data-slide="35"><p class="big"><b>7</b><span>Nights of meditation</span></p></div><div class="row__r" data-slide="70"><p>Dorji Lingpa came to Beylangdra and meditated for seven nights. As he prepared to leave, Guru Rinpoche appeared in a dream and told him to stay, because he was destined to reveal a treasure here.</p><p>He continued to meditate. In the seventh month he met Guru Rinpoche face to face, and afterwards revealed the text Thuje Chhenpo Ngensong Kunchob, a teaching of Avalokiteshvara.</p></div></div><div class="row"><div class="row__l" data-slide="35"><h2>Restoration</h2></div><div class="row__r" data-slide="70"><p>Once a community temple, it was placed in private care in 1970 as its condition declined. In 2009 it was offered to Kathok Situ Rinpoche, who restored it to its present form.</p></div></div></section><section class="wrap more"><h2>Other places</h2><div class="files"><a href="monastery.html">Kathok Yosel Samtenling<span>Monastery</span></a><a href="retreat.html">Nge-Sang Taktenling Drubdey<span>Retreat centre</span></a><a href="ganglapong.html">Ganglapong Lhakhang<span>Temple</span></a></div></section>
 </main>
 <footer class="foot" id="contact">
   <div class="wrap">
@@ -68,9 +69,10 @@
       <div><h3>Media links</h3><a href="songs.html">Kathok Situ Zhabten Songs</a><a href="videos.html">Kathok Situ Rinpoche Videos</a><a href="zhabten.html">Kathok Situ Rinpoche Zhabten</a><a href="ngondro.html">Kathok Ngondro Welfare Scheme</a><a href="new-year-message.html">New Year’s Message from Rinpoche</a></div>
       <div><h3>Kathok Situ lineage</h3><a href="lineage-first.html">First Kathok Situ Rinpoche</a><a href="lineage-second.html">Second Kathok Situ Rinpoche</a><a href="lineage-third.html">Third Kathok Situ Rinpoche</a><a href="lineage-fourth.html">Fourth Kathok Situ Rinpoche</a><a href="lineage-fifth.html">Fifth Kathok Situ Rinpoche</a></div>
     </div>
-    <div class="foot__end"><span>Copyright © Kathok Yosel Samtenling Monastery</span><a href="https://www.facebook.com/TempaRabgay">Original site by Tempa Rabgay</a><a href="#main">Back to top</a></div>
+    <div class="foot__end"><span>Copyright © Kathok Yosel Samtenling Monastery / by OPULA</span></div>
   </div>
 </footer>
+<button class="up" id="up" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
 <script src="js/lenis.min.js"></script>
 <script src="js/main.js"></script>
 </body>

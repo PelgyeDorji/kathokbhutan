@@ -12,6 +12,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="curtain" aria-hidden="true"><img src="assets/img/logo-light.png" width="900" height="231" alt=""></div>
 <header class="head" id="head">
   <a class="head__logo" href="index.html" aria-label="Kathok Yosel Samtenling Monastery, home">
     <img class="is-light" src="assets/img/logo-light.png" width="900" height="231" alt="">
@@ -37,16 +38,16 @@
   <a class="btn btn--saffron"><span>Register as member</span></a>
 </div>
 
-<main id="main">
-<div class="wrap phead"><nav class="crumb" aria-label="Breadcrumb"><a class="link" href="index.html">Home</a><span>/</span><span aria-current="page">Contact</span></nav><h1>Contact</h1></div>
-<section class="wrap body"><p class="label">Write to us</p><div class="prose"><form class="form cform">
+<main id="main" class="inner">
+<div class="wrap phead"><nav class="crumb" aria-label="Breadcrumb"><a class="link" href="index.html">Home</a><span>/</span><span aria-current="page">Contact</span></nav></div>
+<section class="scene scene--short" id="scene"><div class="scene__sticky"><div class="scene__media"><div class="scene__pic"><img src="assets/img/monastery-stupa.jpg" alt="The monastery below cloud-covered mountains" fetchpriority="high"></div><h1 class="scene__name" aria-label="Contact"><span class="deco">Contact</span> <span class="script">Kathok</span></h1></div></div></section><section class="wrap story story--form"><div class="row"><div class="row__l" data-slide="35"><h2>Write to us</h2></div><div class="row__r" data-slide="70"><form class="form cform">
         <label>Name<input name="name" autocomplete="name" required></label>
         <label>Email<input name="email" type="email" autocomplete="email" required></label>
         <label class="full">Subject<input name="subject" required></label>
         <label class="full">Message<textarea name="message" rows="4" required></textarea></label>
         <div class="full form__row"><button class="btn btn--saffron"><span>Write email</span></button><button class="form__clear" type="reset">Clear form</button></div>
         <p class="full form__note" role="status">This opens your email app with the message ready to send.</p>
-      </form></div></section>
+      </form></div></div></section>
 </main>
 <footer class="foot" id="contact">
   <div class="wrap">
@@ -68,9 +69,10 @@
       <div><h3>Media links</h3><a href="songs.html">Kathok Situ Zhabten Songs</a><a href="videos.html">Kathok Situ Rinpoche Videos</a><a href="zhabten.html">Kathok Situ Rinpoche Zhabten</a><a href="ngondro.html">Kathok Ngondro Welfare Scheme</a><a href="new-year-message.html">New Year’s Message from Rinpoche</a></div>
       <div><h3>Kathok Situ lineage</h3><a href="lineage-first.html">First Kathok Situ Rinpoche</a><a href="lineage-second.html">Second Kathok Situ Rinpoche</a><a href="lineage-third.html">Third Kathok Situ Rinpoche</a><a href="lineage-fourth.html">Fourth Kathok Situ Rinpoche</a><a href="lineage-fifth.html">Fifth Kathok Situ Rinpoche</a></div>
     </div>
-    <div class="foot__end"><span>Copyright © Kathok Yosel Samtenling Monastery</span><a href="https://www.facebook.com/TempaRabgay">Original site by Tempa Rabgay</a><a href="#main">Back to top</a></div>
+    <div class="foot__end"><span>Copyright © Kathok Yosel Samtenling Monastery / by OPULA</span></div>
   </div>
 </footer>
+<button class="up" id="up" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
 <script src="js/lenis.min.js"></script>
 <script src="js/main.js"></script>
 </body>

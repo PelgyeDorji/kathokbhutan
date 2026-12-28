@@ -115,7 +115,7 @@
   [['.more h2', 1], ['.files a', 4], ['.posts > a', 1], ['.items > a', 4], ['.gal figure', 3], ['.media2 iframe', 2], ['.lgrid .lin', 5], ['.ex-nav a', 3], ['.ex__cap > *', 2]]
     .forEach(([q, n]) => $$('.inner ' + q.replace(/, /g, ', .inner ')).forEach((el, i) => { el.dataset.slide = 40 + i % n * 12; if (q[1] === 'e' && q.includes('cap')) el.dataset.within = .22; }));
   // home page: the same entrance from the right. Each group is [what moves, how many side by side]
-  if (hero && !reduced) [['.about .label', 1, 30], ['.about .statement', 1, 55], ['.about .btn', 1, 40], ['.rin__img', 1, 45], ['.rin__txt > *', 4, 60], ['.assert .sec-head > *', 2, 45], ['.acc details', 3, 50], ['.places__title', 1, 40], ['.exp__item', 2, 50], ['.panel', 3, 45], ['.lineage .sec-head h2', 1, 40], ['.rail', 1, 70], ['.support h2', 1, 45], ['.support__btns', 1, 60], ['.support__img', 1, 75], ['.news .sec-head > *', 2, 40], ['.posts > a', 4, 40]]
+  if (hero && !reduced) [['.about .label', 1, 30], ['.about .statement', 1, 55], ['.about .btn', 1, 40], ['.rin__img', 1, 45], ['.rin__txt > *', 4, 60], ['.assert .sec-head > *', 2, 45], ['.acc details', 3, 50], ['.places__title', 1, 40], ['.exp__item', 2, 50], ['.places .panel', 3, 45], ['.lineage .panel', 5, 40], ['.support h2', 1, 45], ['.support__btns', 1, 60], ['.support__img', 1, 75], ['.news .sec-head > *', 2, 40], ['.posts > a', 4, 40]]
     .forEach(([q, n, from]) => $$(q).forEach((el, i) => { el.removeAttribute('data-reveal'); el.dataset.slide = from + i % n * 12; }));
   $$('.panels').forEach(el => el.removeAttribute('data-reveal'));
   const sliders = $$('[data-slide]');
@@ -181,9 +181,9 @@
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   $$('[data-reveal]').forEach(el => io.observe(el));
 
-  /* monastery panels: hover or keyboard focus expands; on touch the first tap expands, the second opens the page */
+  /* monastery and lineage panels: hover or keyboard focus expands; on touch the first tap expands, the second opens the page */
   const panels = $$('.panel');
-  const expand = p => panels.forEach(o => o.classList.toggle('on', o === p));
+  const expand = p => [...p.parentElement.children].forEach(o => o.classList.toggle('on', o === p));
   panels.forEach(p => {
     let openBefore = true;
     p.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') expand(p); });
@@ -191,22 +191,6 @@
     p.addEventListener('focus', () => { if (p.matches(':focus-visible')) expand(p); });
     p.addEventListener('click', e => { if (!openBefore) { e.preventDefault(); expand(p); openBefore = true; } });
   });
-
-  /* lineage rail */
-  if ($('#rail')) {
-  const rail = $('#rail'), prev = $('#prev'), next = $('#next');
-  const step = d => rail.scrollBy({ left: d * (rail.children[1].offsetLeft - rail.children[0].offsetLeft), behavior: reduced ? 'auto' : 'smooth' });
-  prev.onclick = () => step(-1); next.onclick = () => step(1);
-  const ends = () => { prev.disabled = rail.scrollLeft < 4; next.disabled = rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 4; };
-  rail.addEventListener('scroll', ends, { passive: true }); addEventListener('resize', ends); ends();
-  let down = false, sx = 0, sl = 0, moved = false;
-  rail.addEventListener('dragstart', e => e.preventDefault());
-  rail.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) { down = true; moved = false; sx = e.clientX; sl = rail.scrollLeft; } });
-  addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - sx; if (Math.abs(dx) > 6) { moved = true; rail.classList.add('drag'); } if (moved) rail.scrollLeft = sl - dx; });
-  addEventListener('pointerup', () => { down = false; setTimeout(() => rail.classList.remove('drag')); });
-  rail.addEventListener('click', e => { if (moved) { e.preventDefault(); moved = false; } }, true);
-
-  }
 
   /* press a picture to enlarge it; press again for a closer look */
   const zooms = $$('.zoom');

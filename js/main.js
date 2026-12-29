@@ -5,11 +5,14 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const root = document.documentElement, head = $('#head'), hero = $('#top');
 
+  const morph = !reduced && !!$('.page'); // home page: its sections move with the scroll
+
   /* smooth scrolling */
-  const lenis = !reduced && window.Lenis ? new Lenis({ lerp: .09 }) : null;
+  const lenis = !reduced && window.Lenis ? new Lenis({ lerp: morph ? .075 : .09, wheelMultiplier: morph ? .85 : 1 }) : null;
   if (lenis) { const raf = t => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf); }
+  const holdAt = el => el.matches('.hold') ? innerHeight * .8 : 0; // how far past its top a held section is fully shown
   const go = el => {
-    const y = el === hero ? 0 : el.getBoundingClientRect().top + scrollY - (el.id === 'main' || el.classList.contains('ex') ? 0 : 70);
+    const y = el === hero ? 0 : el.getBoundingClientRect().top + scrollY - (morph && el.matches('.page') ? -holdAt(el) : el.id === 'main' || el.classList.contains('ex') ? 0 : 70);
     lenis ? lenis.scrollTo(y, { duration: 1.4 }) : scrollTo(0, y);
   };
 
@@ -102,41 +105,101 @@
 
   /* split statement into words */
   $$('[data-words]').forEach(p => {
-    const words = p.textContent.trim().split(/\s+/); p.textContent = '';
-    words.forEach(w => { const s = document.createElement('span'); s.className = 'w'; s.textContent = w; p.append(s, ' '); });
+    const words = p.textContent.trim().split(/\s+/), glow = (p.dataset.glow || '').split(' '); p.textContent = '';
+    words.forEach(w => { const s = document.createElement('span'); s.className = glow.includes(w) ? 'w glow' : 'w'; s.textContent = w; p.append(s, ' '); });
   });
-  const statement = $('[data-words]'), words = $$('.w');
-  const scene = $('#scene'), short = !!scene && scene.classList.contains('scene--short'), sceneMedia = $('.scene__media'), scenePic = $('.scene__pic'), sceneName = $$('.scene__name span');
+  const split = p => p.textContent.trim().split(/\s+/).map((w, i, all) => { if (!i) p.textContent = ''; const s = document.createElement('span'); s.className = 'w'; s.textContent = w; p.append(s, i < all.length - 1 ? ' ' : ''); return s; });
+  const about = $('.about'), aboutLine = $('#aboutLine'), aboutMore = $('.about__more'), statement = about ? null : $('[data-words]'), words = $$('.w');
+  const scene = $('#scene'), short = !!scene && scene.classList.contains('scene--short'), sceneMedia = $('.scene__media'), scenePic = $('.scene__pic'), sceneName = $('.scene__name'), low = !!scene && scene.classList.contains('scene--low');
 
   /* scroll scenes */
-  const media = $('#heroMedia'), slidesBox = $('#heroSlides'), content = $('#heroContent'), bar = $('#heroBar');
-  const hw = $$('.hw'), reel = $('#reel'), reelMedia = $('#reelMedia'), py = $$('[data-py]');
-  // lists and grids on inner pages come in from the right too, each item a little after the one before it
-  [['.more h2', 1], ['.files a', 4], ['.posts > a', 1], ['.items > a', 4], ['.gal figure', 3], ['.media2 iframe', 2], ['.lgrid .lin', 5], ['.ex-nav a', 3], ['.ex__cap > *', 2]]
-    .forEach(([q, n]) => $$('.inner ' + q.replace(/, /g, ', .inner ')).forEach((el, i) => { el.dataset.slide = 40 + i % n * 12; if (q[1] === 'e' && q.includes('cap')) el.dataset.within = .22; }));
-  // home page: the same entrance from the right. Each group is [what moves, how many side by side]
-  if (hero && !reduced) [['.about .label', 1, 30], ['.about .statement', 1, 55], ['.about .btn', 1, 40], ['.rin__img', 1, 45], ['.rin__txt > *', 4, 60], ['.assert .sec-head > *', 2, 45], ['.acc details', 3, 50], ['.places__title', 1, 40], ['.exp__item', 2, 50], ['.places .panel', 3, 45], ['.lineage .panel', 5, 40], ['.support h2', 1, 45], ['.support__btns', 1, 60], ['.support__img', 1, 75], ['.news .sec-head > *', 2, 40], ['.posts > a', 4, 40]]
-    .forEach(([q, n, from]) => $$(q).forEach((el, i) => { el.removeAttribute('data-reveal'); el.dataset.slide = from + i % n * 12; }));
-  $$('.panels').forEach(el => el.removeAttribute('data-reveal'));
-  const sliders = $$('[data-slide]');
+  const media = $('#heroMedia'), slidesBox = $('#heroSlides'), content = $('#heroContent'), bar = $('#heroBar'), shade = $('.hero__shade');
+  const reel = $('#reel'), reelMedia = $('#reelMedia'), py = $$('[data-py]');
+  // only photos, and cards built around a photo, float in. Text, lists, buttons, forms and maps stay still. Each group is [what moves, how many side by side]
+  const FLOAT = [['.rin__img', 1], ['.places .panel', 3], ['.lineage .panel', 4], ['.support__img', 1], ['.posts > a', 4], ['.items > a', 4], ['.lgrid .lin', 5], ['.gal figure', 3], ['.wide', 1], ['.row figure', 2], ['.row .zoom', 1]];
+  const sliders = FLOAT.flatMap(([q, n]) => $$(q).map((el, i) => ({ el, far: 16 + i % n * 4, side: 1, y: 0 })))
+    .filter((o, i, all) => !all.some((p, k) => p.el !== o.el ? p.el.contains(o.el) : k < i)); // a photo inside something that already floats does not float twice
+  sliders.forEach(o => { o.el.style.willChange = 'transform'; });
+  // they arrive diagonally: photos on the left from the lower left, photos on the right from the lower right, full-width photos take turns
+  const sides = () => {
+    let turn = -1;
+    sliders.forEach(o => {
+      let x = 0; for (let n = o.el; n; n = n.offsetParent) x += n.offsetLeft;
+      const off = x + o.el.offsetWidth / 2 - innerWidth / 2;
+      o.side = Math.abs(off) > innerWidth * .06 ? Math.sign(off) : (turn = -turn);
+    });
+  };
+  sides(); addEventListener('resize', sides);
+
+  /* home page: the monastery text and the Rinpoche section hold still and ease from one to the other. From there on the page scrolls normally.
+     A held section taller than the screen scrolls to its end first, and only then holds. */
+  const flow = morph ? $$('.page:not(.hold)').map(el => ({ el })) : [];
+  const stages = morph ? $$('.about, .hold').map(el => ({ el, box: el.firstElementChild, tall: false })) : [];
+  if (morph) {
+    root.classList.add('morph');
+    sliders.forEach(o => { o.stage = stages.find(s => s.el.contains(o.el)); o.inPage = !!o.el.closest('.page'); }); // home page cards are settled once most of the card is in view
+    // titles come into focus word by word, like the monastery text
+    const lit = (el, q) => $$('.page ' + q).filter(t => el.contains(t)).flatMap(split);
+    stages.forEach(s => { s.y = 0; s.title = lit(s.el, 'h2'); s.lead = lit(s.el, '.lead'); }); flow.forEach(f => { f.head = f.el.querySelector('h2'); f.title = lit(f.el, 'h2'); });
+    const fit = () => stages.forEach(s => { const over = innerHeight - s.box.offsetHeight; s.tall = over < -1; s.el.classList.toggle('tall', s.tall); s.box.style.setProperty('--top', Math.min(0, over) + 'px'); });
+    fit(); addEventListener('resize', fit);
+    const watch = new ResizeObserver(() => { fit(); queue(); }); stages.forEach(s => watch.observe(s.box));
+    // keyboard: moving to a link in a section that is still hidden brings that section in
+    $('#main').addEventListener('focusin', e => { const s = stages.find(s => s.el.contains(e.target)); if (s && s.seen < .9 && e.target.matches(':focus-visible')) go(s.el); });
+    // arriving from another page at index.html#places and so on
+    const aim = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (aim && aim.matches('.page')) addEventListener('load', () => setTimeout(() => { const y = aim.getBoundingClientRect().top + scrollY + holdAt(aim); lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); }, 60));
+  }
+  const soft = t => t * t * (3 - 2 * t), out3 = t => 1 - (1 - t) ** 3; // soft start and stop; quick start that eases out
+  const light = (words, t) => words.forEach((w, n) => w.classList.toggle('on', n < t * words.length));
+  const blend = H => {
+    stages.forEach((s, i) => {
+      const r = s.el.getBoundingClientRect(), final = i === stages.length - 1;
+      s.into = i ? -r.top : H;
+      // leaving: starts gently. Arriving: rises and clears over a long stretch, slowing down as it settles
+      const come = i ? clamp((s.into - .02 * H) / (.76 * H)) : 1, leave = final ? 0 : 1 - clamp((r.bottom - 1.02 * H) / (.7 * H));
+      s.seen = out3(come) * (1 - soft(leave));
+      const p = i ? clamp(s.into / Math.max(1, s.el.offsetHeight - H)) : 0;
+      s.y = (s.tall ? 0 : (1 - out3(come)) * .32 * H) - soft(leave) * .3 * H;
+      s.box.style.transform = `translateY(${s.y.toFixed(1)}px)`; s.box.style.opacity = s.seen; s.box.style.pointerEvents = s.seen > .5 ? 'auto' : 'none';
+      if (i) {
+        s.el.style.setProperty('--zoom', (1.2 - .18 * p).toFixed(4)); s.el.style.setProperty('--glide', `${(p * -24).toFixed(2)}%`);
+        light(s.title, clamp((s.into - .14 * H) / (.4 * H))); light(s.lead, clamp((s.into - .24 * H) / (.5 * H)));
+      }
+    });
+    // the sections that scroll normally: photos ease back in their frames and titles come into focus on the way up
+    flow.forEach(f => {
+      const r = f.el.getBoundingClientRect(); if (r.top > H || r.bottom < 0) return;
+      f.el.style.setProperty('--zoom', (1.2 - .18 * clamp((H - r.top) / (H + r.height * .4))).toFixed(4));
+      f.el.style.setProperty('--drift', (.5 - clamp((H - r.top) / (H + r.height))).toFixed(4)); // the symbols glide sideways
+      light(f.title, clamp((H * .92 - f.head.getBoundingClientRect().top) / (H * .34)));
+    });
+  };
   let last = scrollY;
   const progress = el => { const t = el.offsetHeight - innerHeight; return t > 0 ? clamp(-el.getBoundingClientRect().top / t) : 0; };
   function update() {
     const left = root.scrollHeight - innerHeight - scrollY, end = clamp(left / (innerHeight * .25)); // 0 at the very bottom, so nothing stays half-way in
     const H = innerHeight, mob = innerWidth <= 860, y = scrollY, hp = hero ? progress(hero) : 1;
     if (!reduced && hero) {
-      const s = ease(clamp(hp / .62)), ix = (mob ? 6 : 25) * s, iy = (mob ? 30 : 27) * s;
-      media.style.clipPath = `inset(${iy}% ${ix}% round ${4 * s}px)`;
-      slidesBox.style.transform = `scale(${1.1 - .1 * s})`;
-      content.style.opacity = 1 - clamp(hp / .22); content.style.transform = `translateY(${-hp * 120}px)`;
+      const s = ease(clamp(hp / .9)), inset = (mob ? 14 : 25) * s;
+      media.style.clipPath = `inset(${inset}% round ${4 * s}px)`;
+      slidesBox.style.transform = `scale(${(1 - inset / 50) * 1.02})`; // the whole photo gets smaller, so faces are never cropped
+      content.style.opacity = 1 - clamp(hp / .4); content.style.transform = `translateY(${-hp * 24}vh)`;
       bar.style.opacity = 1 - clamp(hp / .12); bar.style.visibility = hp > .12 ? 'hidden' : '';
-      const w1 = ease(clamp((hp - .28) / .38)), w2 = ease(clamp((hp - .38) / .38));
-      [[w1, -45], [w1, 45], [w2, -45], [w2, 45]].forEach(([w, d], i) => { hw[i].style.opacity = w; hw[i].style.transform = `translateX(${(1 - w) * d}vw)`; });
-      cap.style.opacity = clamp((hp - .55) / .2);
+      cap.style.opacity = clamp((hp - .55) / .2); shade.style.opacity = 1 - .8 * s;
       if (reel) {
         const r = 1 - ease(clamp((H - reel.getBoundingClientRect().top) / (H * 1.7)));
         reelMedia.style.clipPath = `inset(${r * 12}% 0 ${r * 12}% ${r * 60}% round ${r * 6}px)`;
       }
+    }
+    if (morph) blend(H);
+    if (!reduced && about) {
+      // the section holds the screen while its words come into focus and the eight symbols glide past in a line
+      const p = progress(about), k = clamp((p - .04) / .58) * words.length;
+      words.forEach((w, i) => w.classList.toggle('on', i < k));
+      aboutMore.classList.toggle('on', p > .65);
+      const through = clamp((H - about.getBoundingClientRect().top) / (about.offsetHeight + H)), from = innerWidth * .3, to = innerWidth * .7 - aboutLine.offsetWidth;
+      aboutLine.style.transform = `translate(${(from + (to - from) * through).toFixed(1)}px, -50%)`;
     }
     if (!reduced && statement) {
       const sr = statement.getBoundingClientRect(), k = clamp((H * .85 - sr.top) / (sr.height + H * .3)) * words.length + (1 - end) * words.length;
@@ -148,12 +211,20 @@
       sceneMedia.style.clipPath = `inset(0 ${side * (1 - grow)}px round ${4 * (1 - grow)}px)`;
       sceneMedia.style.setProperty('--under', `${clamp(scene.offsetTop + sceneMedia.offsetHeight - H, 0, H * .5) * (1 - grow)}px`);
       scenePic.style.transform = `scale(${1.14 - .14 * p})`;
-      sceneMedia.style.setProperty('--shade', .9 * (1 - clamp((p - .2) / .5)));
-      sceneName.forEach((s, i) => { const w = ease(clamp((p - .1 - i * .08) / .7)); s.style.opacity = 1 - clamp((w - .45) / .5); s.style.transform = `translateX(${w * (i ? 90 : -90)}vw)`; });
+      sceneMedia.style.setProperty('--shade', .9 * (1 - clamp((p - .45) / .4)));
+      // the title slowly grows and clears away over the top, the same on every page
+      const w = clamp((p - .04) / .8);
+      sceneName.style.scale = 1 + .4 * w; sceneName.style.translate = `0 ${-w * w * (low ? 115 : 80)}vh`;
+      sceneName.style.setProperty('--seen', 1 - clamp((w - .6) / .35));
     }
     if (!reduced) {
-      sliders.forEach(el => { const w = (1 - clamp((H - el.getBoundingClientRect().top) / (H * (el.dataset.within || .5)))) * end; el.style.transform = w ? `translateX(${(w * w * el.dataset.slide).toFixed(2)}vw)` : ''; el.style.opacity = 1 - w * .8; });
-      py.forEach(el => { const b = el.parentElement.getBoundingClientRect(); el.style.transform = `translateY(${clamp((b.top + b.height / 2 - H / 2) / H, -1, 1) * +el.dataset.py}%)`; });
+      sliders.forEach(o => {
+        const top = o.el.getBoundingClientRect().top - o.y, s = o.stage;
+        const w = s ? Math.max(1 - clamp((s.into - H * .04) / (H * .74)), s.tall ? 1 - clamp((H - top) / Math.min(H * .35, o.el.offsetHeight * .8)) : 0) : (1 - clamp((H - top) / (o.inPage ? Math.min(H * .4, o.el.offsetHeight * .75) : H * .5))) * end, k = w * w;
+        o.y = k * Math.min(H * .18, 150);
+        o.el.style.transform = w ? `translate(${(k * o.side * o.far).toFixed(2)}vw, ${o.y.toFixed(1)}px)` : ''; o.el.style.opacity = 1 - w * .8;
+      });
+      py.forEach(el => { const b = el.parentElement.getBoundingClientRect(); el.style.transform = `translateY(${clamp((b.top + b.height / 2 - H / 2) / H, -1, 1) * +el.dataset.py}%) scale(var(--zoom,1))`; });
     }
     up.classList.toggle('show', y > H * .6);
     head.classList.toggle('over-hero', !!hero && (reduced ? y < H - 80 : hp < .2));
@@ -172,14 +243,10 @@
       if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !PAGE.test(a.getAttribute('href')) || a.pathname === location.pathname) return;
       e.preventDefault(); if (lenis) lenis.stop();
       const c = document.createElement('div'); c.className = 'curtain curtain--in'; document.body.append(c);
-      setTimeout(() => { location.href = a.href; }, 560);
+      setTimeout(() => { location.href = a.href; }, 860);
     });
     addEventListener('pageshow', e => { if (e.persisted) { $$('.curtain').forEach(c => c.remove()); if (lenis && !root.classList.contains('menu-open')) lenis.start(); } });
   }
-
-  /* reveal */
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-  $$('[data-reveal]').forEach(el => io.observe(el));
 
   /* monastery and lineage panels: hover or keyboard focus expands; on touch the first tap expands, the second opens the page */
   const panels = $$('.panel');

@@ -113,7 +113,7 @@
   const scene = $('#scene'), short = !!scene && scene.classList.contains('scene--short'), sceneMedia = $('.scene__media'), scenePic = $('.scene__pic'), sceneName = $('.scene__name'), low = !!scene && scene.classList.contains('scene--low');
 
   /* scroll scenes */
-  const media = $('#heroMedia'), slidesBox = $('#heroSlides'), content = $('#heroContent'), bar = $('#heroBar'), shade = $('.hero__shade');
+  const media = $('#heroMedia'), slidesBox = $('#heroSlides'), content = $('#heroContent'), bar = $('#heroBar');
   const reel = $('#reel'), reelMedia = $('#reelMedia'), py = $$('[data-py]');
   // only photos, and cards built around a photo, float in. Text, lists, buttons, forms and maps stay still. Each group is [what moves, how many side by side]
   const FLOAT = [['.rin__img', 1], ['.places .panel', 3], ['.lineage .panel', 4], ['.support__img', 1], ['.posts > a', 4], ['.items > a', 4], ['.lgrid .lin', 5], ['.gal figure', 3], ['.wide', 1], ['.row figure', 2], ['.row .zoom', 1]];
@@ -186,7 +186,7 @@
       slidesBox.style.transform = `scale(${(1 - inset / 50) * 1.02})`; // the whole photo gets smaller, so faces are never cropped
       content.style.opacity = 1 - clamp(hp / .4); content.style.transform = `translateY(${-hp * 24}vh)`;
       bar.style.opacity = 1 - clamp(hp / .12); bar.style.visibility = hp > .12 ? 'hidden' : '';
-      cap.style.opacity = clamp((hp - .55) / .2); shade.style.opacity = 1 - .8 * s;
+      cap.style.opacity = clamp((hp - .55) / .2);
       if (reel) {
         const r = 1 - ease(clamp((H - reel.getBoundingClientRect().top) / (H * 1.7)));
         reelMedia.style.clipPath = `inset(${r * 12}% 0 ${r * 12}% ${r * 60}% round ${r * 6}px)`;
@@ -227,7 +227,6 @@
       py.forEach(el => { const b = el.parentElement.getBoundingClientRect(); el.style.transform = `translateY(${clamp((b.top + b.height / 2 - H / 2) / H, -1, 1) * +el.dataset.py}%) scale(var(--zoom,1))`; });
     }
     up.classList.toggle('show', y > H * .6);
-    head.classList.toggle('over-hero', !!hero && (reduced ? y < H - 80 : hp < .2));
     if (Math.abs(y - last) > 4) { const away = y > last && y > H * .4; head.classList.toggle('away', away); if (away) items.forEach(i => setDrop(i, false)); last = y; }
   }
   let queued = false;
